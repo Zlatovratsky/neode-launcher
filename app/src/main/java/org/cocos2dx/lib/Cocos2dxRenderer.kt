@@ -23,9 +23,11 @@ class Cocos2dxRenderer(private var handler: Cocos2dxGLSurfaceView) : GLSurfaceVi
         private external fun nativeInsertText(text: String)
 
         @JvmStatic
+        @FastNative
         private external fun nativeKeyDown(keyCode: Int): Boolean
 
         @JvmStatic
+        @FastNative
         private external fun nativeKeyboardEvent(
             keyCode: Int,
             down: Boolean,
@@ -37,6 +39,7 @@ class Cocos2dxRenderer(private var handler: Cocos2dxGLSurfaceView) : GLSurfaceVi
         )
 
         @JvmStatic
+        @FastNative
         private external fun nativeKeyboardWillShow(offset: Int)
 
         @JvmStatic
@@ -46,9 +49,11 @@ class Cocos2dxRenderer(private var handler: Cocos2dxGLSurfaceView) : GLSurfaceVi
         private external fun nativeOnResume()
 
         @JvmStatic
+        @FastNative
         private external fun nativeScroll(x: Float, y: Float, scrollY: Float, scrollX: Float)
 
         @JvmStatic
+        @FastNative
         private external fun nativeRender()
 
         @JvmStatic
@@ -58,9 +63,11 @@ class Cocos2dxRenderer(private var handler: Cocos2dxGLSurfaceView) : GLSurfaceVi
         // it doesn't hurt to unconditionally send one
 
         @JvmStatic
+        @FastNative
         private external fun nativeTouchesBegin(id: Int, x: Float, y: Float, timestamp: Double)
 
         @JvmStatic
+        @FastNative
         private external fun nativeTouchesCancel(
             ids: IntArray,
             xs: FloatArray,
@@ -69,9 +76,11 @@ class Cocos2dxRenderer(private var handler: Cocos2dxGLSurfaceView) : GLSurfaceVi
         )
 
         @JvmStatic
+        @FastNative
         private external fun nativeTouchesEnd(id: Int, x: Float, y: Float, timestamp: Double)
 
         @JvmStatic
+        @FastNative
         private external fun nativeTouchesMove(ids: IntArray, xs: FloatArray, ys: FloatArray, timestamp: Double)
 
         @JvmStatic

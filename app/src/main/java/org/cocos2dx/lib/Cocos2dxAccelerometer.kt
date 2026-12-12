@@ -38,6 +38,7 @@ import kotlin.math.roundToInt
 class Cocos2dxAccelerometer : SensorEventListener {
     companion object {
         @JvmStatic
+        @FastNative
         external fun onSensorChanged(pX: Float, pY: Float, pZ: Float, pTimestamp: Long)
     }
 

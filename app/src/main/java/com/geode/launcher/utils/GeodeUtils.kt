@@ -781,8 +781,11 @@ object GeodeUtils {
         getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     }
 
+    @FastNative
     external fun nativeKeyUp(keyCode: Int, modifiers: Int)
+    @FastNative
     external fun nativeKeyDown(keyCode: Int, modifiers: Int, isRepeating: Boolean)
+    @FastNative
     external fun nativeActionScroll(scrollX: Float, scrollY: Float)
     external fun resizeSurface(width: Int, height: Int)
 
@@ -791,6 +794,7 @@ object GeodeUtils {
      * Enable this by sending the "timestamp_inputs" platform capability.
      * @see reportPlatformCapability
      */
+    @FastNative
     external fun setNextInputTimestamp(timestamp: Long)
 
     const val TOUCH_TYPE_BEGIN = 0
@@ -798,9 +802,13 @@ object GeodeUtils {
     const val TOUCH_TYPE_END = 2
     const val TOUCH_TYPE_CANCEL = 3
 
+    @FastNative
     external fun internalKeyEvent(timestamp: Long, deviceId: Int, eventSource: Int, keyCode: Int, modifiers: Int, isDown: Boolean, repeatCount: Int)
+    @FastNative
     external fun internalTouchEvent(timestamp: Long, deviceId: Int, eventSource: Int, eventType: Int, ids: IntArray, xs: FloatArray, ys: FloatArray)
+    @FastNative
     external fun internalScrollEvent(timestamp: Long, deviceId: Int, eventSource: Int, scrollX: Float, scrollY: Float, mouseX: Float, mouseY: Float)
+    @FastNative
     external fun internalJoystickEvent(timestamp: Long, deviceId: Int, eventSource: Int, leftX: FloatArray, leftY: FloatArray, rightX: FloatArray, rightY: FloatArray, hatX: FloatArray, hatY: FloatArray, leftTrigger: FloatArray, rightTrigger: FloatArray)
 
     external fun inputDeviceAdded(deviceId: Int)
