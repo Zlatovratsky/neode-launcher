@@ -100,7 +100,6 @@ object Cocos2dxHelper {
     }
 
     interface Cocos2dxHelperListener {
-        fun runOnGLThread(runnable: Runnable)
 
         fun showDialog(title: String, message: String)
 
