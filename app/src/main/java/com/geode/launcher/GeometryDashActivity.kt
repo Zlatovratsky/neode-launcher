@@ -614,10 +614,6 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
     }
 
-    override fun runOnGLThread(runnable: Runnable) {
-        mGLSurfaceView?.queueEvent(runnable)
-    }
-
     override fun showDialog(title: String, message: String) {
         runOnUiThread {
             AlertDialog.Builder(this)
