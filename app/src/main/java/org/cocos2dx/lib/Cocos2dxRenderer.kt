@@ -1,6 +1,7 @@
 package org.cocos2dx.lib
 
 import android.os.Build
+import dalvik.annotation.optimization.FastNative 
 
 private const val NANOSECONDS_PER_SECOND = 1000000000L
 private const val NANOSECONDS_PER_MICROSECOND = 1000000L

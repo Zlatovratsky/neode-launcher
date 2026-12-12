@@ -35,6 +35,7 @@ import com.geode.launcher.R
 import com.geode.launcher.activityresult.GeodeOpenFileActivityResult
 import com.geode.launcher.activityresult.GeodeOpenFilesActivityResult
 import com.geode.launcher.activityresult.GeodeSaveFileActivityResult
+import dalvik.annotation.optimization.FastNative 
 import java.io.File
 import java.lang.ref.WeakReference
 import kotlin.system.exitProcess

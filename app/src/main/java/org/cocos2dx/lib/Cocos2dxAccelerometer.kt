@@ -32,6 +32,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.view.Surface
 import android.view.WindowManager
+import dalvik.annotation.optimization.FastNative 
 import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
