@@ -320,6 +320,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
         private var mPaused = true
         private var mSizeChanged = false
         private var mExited = true
+        private var timeToDraw = false
         
         private lateinit var mHandler: Handler
         private var mGLSurfaceViewWeakRef: WeakReference<GLSurfaceView>
