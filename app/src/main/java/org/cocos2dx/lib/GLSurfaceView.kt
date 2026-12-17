@@ -133,7 +133,10 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
         }
 
         fun queueFrame() {
-            if (timeToDraw) mHandler.sendEmptyMessage(DRAW_FRAME)
+            if (timeToDraw) {
+                mHandler.sendEmptyMessage(DRAW_FRAME)
+                timeToDraw = false
+            }
         }
 
         fun drawFrame() {
