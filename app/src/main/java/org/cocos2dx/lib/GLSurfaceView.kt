@@ -26,7 +26,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
     
     override fun doFrame(frameTimeInNanos: Long) {
         mGLThread.queueFrame()
-        postFrameCallback(this)
+        mChoreographer.postFrameCallback(this)
     }
 
     constructor(context: Context) : super(context) {
