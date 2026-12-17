@@ -22,11 +22,17 @@ import android.opengl.EGLSurface
 
 private const val DRAW_FRAME = 2
 
-open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
+open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.FrameCallback {
+    
+    override fun doFrame(frameTimeInNanos: Long) {
+        mGLThread.queueFrame()
+        mChoreographer.postFrameCallback(this)
+    }
 
     constructor(context: Context) : super(context) {
         val holder = getHolder()
         holder.addCallback(this)
+        mChoreographer = Choreographer.getInstance()
     }
 
     fun setRenderer(renderer: Renderer) {
@@ -40,9 +46,11 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         mGLThread.surfaceCreated()
+        mChoreographer.postFrameCallback(this)
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
+        mChoreographer.removeFrameCallback(this)
         mGLThread.surfaceDestroyed()
     }
 
@@ -80,6 +88,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
     override protected fun onDetachedFromWindow() {
         if (!mDetached) {
+            mChoreographer.removeFrameCallback(this)
             mGLThread.exit()
             mDetached = true 
         }
@@ -101,12 +110,13 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
     
     private lateinit var mRenderer: Renderer
     private lateinit var mGLThread: GLThread
+    private var mChoreographer: Choreographer
     private val mThisWeakRef = WeakReference<GLSurfaceView>(this)
 
     private var mDetached: Boolean = false
     private var mHasRenderer: Boolean = false
 
-    private class GLThread : HandlerThread, Choreographer.FrameCallback, Handler.Callback {
+    private class GLThread : HandlerThread, Handler.Callback {
 
         constructor(glSurfaceViewWeakRef: WeakReference<GLSurfaceView>, renderer: Renderer) : super("GLThread", Process.THREAD_PRIORITY_DISPLAY) {
             mRenderer = renderer
@@ -116,27 +126,28 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
         override protected fun onLooperPrepared() {
             mHandler = Handler.createAsync(getLooper(), this)
-            mChoreographer = Choreographer.getInstance()
             try {
                 mEGLHelper.start()
             } finally {}
             mExited = false
         }
 
-        override fun doFrame(frameTimeInNanos: Long) {
-            mHandler.sendEmptyMessage(DRAW_FRAME)
+        fun queueFrame() {
+            if (timeToDraw) {
+                mHandler.sendEmptyMessage(DRAW_FRAME)
+                timeToDraw = false
+            }
         }
 
         fun drawFrame() {
             if (!mHasSurface || mExited) {
-                // mChoreographer.postFrameCallback(this)
                 return
             }             
             
             mRenderer.onDrawFrame()
 
             when (mEGLHelper.swap()) {
-                EGL14.EGL_SUCCESS -> mChoreographer.postFrameCallback(this)
+                EGL14.EGL_SUCCESS -> timeToDraw = true 
                 EGL14.EGL_CONTEXT_LOST -> {
                     mEGLHelper.destroySurface()
                     mEGLHelper.finish()
@@ -147,7 +158,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
                         if (mHasSurface) {
                             mRenderer.onSurfaceCreated()
                             mRenderer.onSurfaceChanged()
-                            mChoreographer.postFrameCallback(this)
+                            timeToDraw = true
                         }
                     }
                 }
@@ -163,7 +174,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
                         if (mHasSurface) {
                             mRenderer.onSurfaceCreated()
                             mRenderer.onSurfaceChanged()
-                            mChoreographer.postFrameCallback(this)
+                            timeToDraw = true
                         }
                         (GLThreadManager as java.lang.Object).notifyAll()
                     }
@@ -183,10 +194,9 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
             synchronized(GLThreadManager) {
                 if (mHasSurface && mHandler.post {
                     synchronized(GLThreadManager) {
-                        mChoreographer.removeFrameCallback(this)
+                        timeToDraw = false
                         mEGLHelper.destroySurface()
                         mHasSurface = false
-                        mChoreographer.removeFrameCallback(this)
                         (GLThreadManager as java.lang.Object).notifyAll()
                     }
                 }){
@@ -264,13 +274,12 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
             synchronized(GLThreadManager) {    
                 if (!mExited && mHandler.post {
                     synchronized(GLThreadManager) {
-                        mChoreographer.removeFrameCallback(this)
+                        timeToDraw = false
                         if (!mPaused) {
                             mRenderer.handleOnPause();
                             mPaused = true;
                         }
                         if (mHasSurface) {
-                            mChoreographer.removeFrameCallback(this)
                             mEGLHelper.destroySurface();
                             mHasSurface = false;
                         }
@@ -314,8 +323,8 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
         private var mPaused = true
         private var mSizeChanged = false
         private var mExited = true
+        private var timeToDraw = false
         
-        private lateinit var mChoreographer: Choreographer
         private lateinit var mHandler: Handler
         private var mGLSurfaceViewWeakRef: WeakReference<GLSurfaceView>
         private val GLThreadManager = Any()
