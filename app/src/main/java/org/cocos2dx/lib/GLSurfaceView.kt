@@ -118,7 +118,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
 
     private class GLThread : HandlerThread, Handler.Callback {
 
-        constructor(glSurfaceViewWeakRef: WeakReference<GLSurfaceView>, renderer: Renderer) : super("GLThread", Process.THREAD_PRIORITY_DISPLAY) {
+        constructor(glSurfaceViewWeakRef: WeakReference<GLSurfaceView>, renderer: Renderer) : super("GLThread", -16) {
             mRenderer = renderer
             mGLSurfaceViewWeakRef = glSurfaceViewWeakRef
             mEGLHelper = EGLHelper(glSurfaceViewWeakRef)
