@@ -25,7 +25,7 @@ private const val DRAW_FRAME = 2
 open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.FrameCallback {
     
     override fun doFrame(frameTimeInNanos: Long) {
-        GLThread.queueFrame()
+        mGLThread.queueFrame()
         postFrameCallback(this)
     }
 
