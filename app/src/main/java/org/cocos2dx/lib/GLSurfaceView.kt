@@ -128,14 +128,14 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
         fun queueFrame() {
             if (timeToDraw) {
                 executor.execute(drawFrame)
-                timeToDraw = false
             }
         }
 
         fun drawFrame() {
             if (!mHasSurface || mExited) {
                 return
-            }             
+            }
+            timeToDraw = false        
             
             mRenderer.onDrawFrame()
 
