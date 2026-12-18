@@ -255,7 +255,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
             executor = Executors.newSingleThreadExecutor(this)
         }
 
-        private var executor : ExecutorService;
+        private lateinit var executor : ExecutorService
 
 
         private class EGLHelper {
