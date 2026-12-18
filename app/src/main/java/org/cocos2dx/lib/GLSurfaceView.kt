@@ -166,7 +166,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                         mRenderer.onSurfaceChanged()
                         timeToDraw = true
                     }
-                }.get(1, TimeUnit.SECONDS)
+                }.get()
             }
         }
 
@@ -176,7 +176,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                     timeToDraw = false
                     mEGLHelper.destroySurface()
                     mHasSurface = false
-                }.get(1, TimeUnit.SECONDS)
+                }.get()
             }
         }
 
@@ -185,7 +185,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                 executor.submit{
                     mRenderer.handleOnPause()
                     mPaused = true
-                }.get(1, TimeUnit.SECONDS)              
+                }.get()              
             }
         }
 
@@ -194,14 +194,14 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                 executor.submit{
                     mRenderer.handleOnResume()
                     mPaused = false
-                }.get(1, TimeUnit.SECONDS)
+                }.get()
             }
         }
 
         fun onWindowResize() {
             executor.submit{
                 mRenderer.onSurfaceChanged()
-            }.get(1, TimeUnit.SECONDS)
+            }.get()
         }
 
         fun queueEvent(r: Runnable) {
@@ -222,7 +222,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                     }
                     mEGLHelper.finish();                            
                     mExited = true;
-                }.get(1, TimeUnit.SECONDS)
+                }.get()
             }
 
             try {
