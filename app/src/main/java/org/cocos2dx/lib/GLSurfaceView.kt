@@ -1,16 +1,13 @@
 package org.cocos2dx.lib
 
 import android.content.Context
-import android.os.Handler
-import android.os.HandlerThread
-import android.os.Looper
-import android.os.Message
 import android.os.Process
 import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 
 import java.lang.ref.WeakReference
+import java.util.concurrent
 import kotlin.collections.ArrayList
 
 import android.opengl.EGL14
@@ -116,25 +113,17 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
     private var mDetached: Boolean = false
     private var mHasRenderer: Boolean = false
 
-    private class GLThread : HandlerThread, Handler.Callback {
+    private class GLThread : ThreadFactory {
 
-        constructor(glSurfaceViewWeakRef: WeakReference<GLSurfaceView>, renderer: Renderer) : super("GLThread", -16) {
+        constructor(glSurfaceViewWeakRef: WeakReference<GLSurfaceView>, renderer: Renderer) {
             mRenderer = renderer
             mGLSurfaceViewWeakRef = glSurfaceViewWeakRef
             mEGLHelper = EGLHelper(glSurfaceViewWeakRef)
         }
 
-        override protected fun onLooperPrepared() {
-            mHandler = Handler.createAsync(getLooper(), this)
-            try {
-                mEGLHelper.start()
-            } finally {}
-            mExited = false
-        }
-
         fun queueFrame() {
             if (timeToDraw) {
-                mHandler.sendEmptyMessage(DRAW_FRAME)
+                executor.execute{drawFrame()}
                 timeToDraw = false
             }
         }
@@ -153,13 +142,11 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                     mEGLHelper.finish()
                         
                     mEGLHelper.start()
-                    synchronized(GLThreadManager) {
-                        mHasSurface = mEGLHelper.createSurface()
-                        if (mHasSurface) {
-                            mRenderer.onSurfaceCreated()
-                            mRenderer.onSurfaceChanged()
-                            timeToDraw = true
-                        }
+                    mHasSurface = mEGLHelper.createSurface()
+                    if (mHasSurface) {
+                        mRenderer.onSurfaceCreated()
+                        mRenderer.onSurfaceChanged()
+                        timeToDraw = true
                     }
                 }
                 else -> throw IllegalStateException("Surface is bad")
@@ -167,169 +154,106 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
         }
 
         fun surfaceCreated() {
-            synchronized (GLThreadManager) {
-                if (!mHasSurface && mHandler.post {
-                    synchronized (GLThreadManager) {
-                        mHasSurface = mEGLHelper.createSurface()
-                        if (mHasSurface) {
-                            mRenderer.onSurfaceCreated()
-                            mRenderer.onSurfaceChanged()
-                            timeToDraw = true
-                        }
-                        (GLThreadManager as java.lang.Object).notifyAll()
+            if (!mHasSurface) {
+                executor.submit{
+                    mHasSurface = mEGLHelper.createSurface()
+                    if (mHasSurface) {
+                        mRenderer.onSurfaceCreated()
+                        mRenderer.onSurfaceChanged()
+                        timeToDraw = true
                     }
-                }){
-                    while (!mHasSurface) {
-                        try {
-                            (GLThreadManager as java.lang.Object).wait()
-                        } catch (e: InterruptedException) {
-                            Thread.currentThread().interrupt()
-                        }
-                    }
-                }
+                }.get()
             }
         }
 
         fun surfaceDestroyed() {
-            synchronized(GLThreadManager) {
-                if (mHasSurface && mHandler.post {
-                    synchronized(GLThreadManager) {
-                        timeToDraw = false
-                        mEGLHelper.destroySurface()
-                        mHasSurface = false
-                        (GLThreadManager as java.lang.Object).notifyAll()
-                    }
-                }){
-                    while (mHasSurface) {
-                        try {
-                            (GLThreadManager as java.lang.Object).wait()
-                        } catch (e: InterruptedException) {
-                            Thread.currentThread().interrupt()
-                        }
-                    }
-                }
+            if (mHasSurface) {
+                executor.submit{
+                    timeToDraw = false
+                    mEGLHelper.destroySurface()
+                    mHasSurface = false
+                }.get()
             }
         }
 
         fun onPause() {
-            synchronized(GLThreadManager) {
-                if (!mPaused) {
-                    mHandler.post {
-                        synchronized(GLThreadManager) {
-                            mRenderer.handleOnPause()
-                            mPaused = true
-                            (GLThreadManager as java.lang.Object).notifyAll()
-                        }
-                    }
-                    while (!mPaused) {
-                        try {
-                            (GLThreadManager as java.lang.Object).wait()
-                        } catch (e: InterruptedException) {
-                            Thread.currentThread().interrupt()
-                        }
-                    }                    
-                }
+            if (!mPaused) {
+                executor.submit{
+                    mRenderer.handleOnPause()
+                    mPaused = true
+                }.get()              
             }
         }
 
         fun onResume() {
-            synchronized(GLThreadManager) {
-                if (mPaused) {
-                    mHandler.post {
-                        synchronized(GLThreadManager) {
-                            mRenderer.handleOnResume()
-                            mPaused = false
-                            (GLThreadManager as java.lang.Object).notifyAll()
-                        }
-                    }
-                }
+            if (mPaused) {
+                executor.submit{
+                    mRenderer.handleOnResume()
+                    mPaused = false
+                }.get
             }
         }
 
         fun onWindowResize() {
-            synchronized(GLThreadManager) {
-                mHandler.post {
-                    synchronized(GLThreadManager) {
-                        mRenderer.onSurfaceChanged()
-                        mSizeChanged = true
-                        (GLThreadManager as java.lang.Object).notifyAll()
-                    }
-                }
-                while (!mSizeChanged) {
-                    try {
-                        (GLThreadManager as java.lang.Object).wait()
-                    } catch (e: InterruptedException) {
-                        Thread.currentThread().interrupt()
-                    }
-                }
-                mSizeChanged = false
-            }
+            executor.submit{
+                mRenderer.onSurfaceChanged()
+                mSizeChanged = true
+            }.get()
         }
 
         fun queueEvent(r: Runnable) {
-            mHandler.post(r)
+            executor.execute(r)
         }
 
-        fun exit() {
-            synchronized(GLThreadManager) {    
-                if (!mExited && mHandler.post {
-                    synchronized(GLThreadManager) {
-                        timeToDraw = false
-                        if (!mPaused) {
-                            mRenderer.handleOnPause();
-                            mPaused = true;
-                        }
-                        if (mHasSurface) {
-                            mEGLHelper.destroySurface();
-                            mHasSurface = false;
-                        }
-                        mEGLHelper.finish();                            
-                        mExited = true;
-                        (GLThreadManager as java.lang.Object).notifyAll()
+        fun exit() {  
+            if (!mExited) {
+                executor.submit{
+                    timeToDraw = false
+                    if (!mPaused) {
+                        mRenderer.handleOnPause();
+                        mPaused = true;
                     }
-                }) {
-                    while (!mExited) {
-                        try {
-                            (GLThreadManager as java.lang.Object).wait()
-                        } catch (e: InterruptedException) {
-                            Thread.currentThread().interrupt()
-                        }
+                    if (mHasSurface) {
+                        mEGLHelper.destroySurface();
+                        mHasSurface = false;
                     }
-                }
-
-                quitSafely();
-                try {
-                    this.join();
-                } catch (e: InterruptedException) {}
+                    mEGLHelper.finish();                            
+                    mExited = true;
+                }.get()
             }
+
+            try {
+                executor.close()
+            } catch (e: InterruptedException) {}
         }
-
-        override fun handleMessage(msg: Message) : Boolean {
-            when (msg.what) {
-                DRAW_FRAME -> {
-                    drawFrame()
-                    return true
-                }
-                else -> {
-                    msg.callback.run()
-                    return true
-                }
-            }
-        }
-
-
         
+        @Volatile
         private var mHasSurface = false
+        @Volatile
         private var mPaused = true
-        private var mSizeChanged = false
+        @Volatile
         private var mExited = true
+        @Volatile
         private var timeToDraw = false
         
-        private lateinit var mHandler: Handler
         private var mGLSurfaceViewWeakRef: WeakReference<GLSurfaceView>
-        private val GLThreadManager = Any()
         private var mEGLHelper: EGLHelper
         private var mRenderer: Renderer
+
+        fun newThread(r: Runnable) : Thread {
+            return Thread {
+                android.os.Process.setThreadPriority(-16)
+                mEGLHelper.start()
+                mExited = false
+                r.run()
+            }
+        }
+
+        fun start() {
+            executor = Executors.newSingleThreadExecutor(this)
+        }
+
+        private var executor : ExecutorService;
 
 
         private class EGLHelper {
