@@ -10,6 +10,7 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.Future
 import kotlin.collections.ArrayList
 
@@ -165,7 +166,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                         mRenderer.onSurfaceChanged()
                         timeToDraw = true
                     }
-                }.get()
+                }.get(1, TimeUnit.SECONDS)
             }
         }
 
@@ -175,7 +176,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                     timeToDraw = false
                     mEGLHelper.destroySurface()
                     mHasSurface = false
-                }.get()
+                }.get(1, TimeUnit.SECONDS)
             }
         }
 
@@ -184,7 +185,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                 executor.submit{
                     mRenderer.handleOnPause()
                     mPaused = true
-                }.get()              
+                }.get(1, TimeUnit.SECONDS)              
             }
         }
 
@@ -193,14 +194,14 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                 executor.submit{
                     mRenderer.handleOnResume()
                     mPaused = false
-                }.get()
+                }.get(1, TimeUnit.SECONDS)
             }
         }
 
         fun onWindowResize() {
             executor.submit{
                 mRenderer.onSurfaceChanged()
-            }.get()
+            }.get(1, TimeUnit.SECONDS)
         }
 
         fun queueEvent(r: Runnable) {
@@ -221,7 +222,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                     }
                     mEGLHelper.finish();                            
                     mExited = true;
-                }.get()
+                }.get(1, TimeUnit.SECONDS)
             }
 
             try {
