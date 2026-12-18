@@ -230,13 +230,10 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
             } catch (e: InterruptedException) {}
         }
         
-        @Volatile
+        
         private var mHasSurface = false
-        @Volatile
         private var mPaused = true
-        @Volatile
         private var mExited = true
-        @Volatile
         private var timeToDraw = false
         
         private var mGLSurfaceViewWeakRef: WeakReference<GLSurfaceView>
