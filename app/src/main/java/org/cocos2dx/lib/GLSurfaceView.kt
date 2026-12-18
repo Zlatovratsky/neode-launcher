@@ -126,7 +126,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
 
         fun queueFrame() {
             if (timeToDraw) {
-                executor.execute{drawFrame()}
+                executor.execute(drawFrame)
                 timeToDraw = false
             }
         }
@@ -241,6 +241,10 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
         private var mGLSurfaceViewWeakRef: WeakReference<GLSurfaceView>
         private var mEGLHelper: EGLHelper
         private var mRenderer: Renderer
+
+        private val drawFrame = {
+            drawFrame()
+        }
 
         override fun newThread(r: Runnable) : Thread {
             return Thread {
