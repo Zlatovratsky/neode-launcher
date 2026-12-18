@@ -193,14 +193,13 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
                 executor.submit{
                     mRenderer.handleOnResume()
                     mPaused = false
-                }.get
+                }.get()
             }
         }
 
         fun onWindowResize() {
             executor.submit{
                 mRenderer.onSurfaceChanged()
-                mSizeChanged = true
             }.get()
         }
 
@@ -243,7 +242,7 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2, Choreographer.F
         private var mEGLHelper: EGLHelper
         private var mRenderer: Renderer
 
-        fun newThread(r: Runnable) : Thread {
+        override fun newThread(r: Runnable) : Thread {
             return Thread {
                 android.os.Process.setThreadPriority(-16)
                 mEGLHelper.start()
