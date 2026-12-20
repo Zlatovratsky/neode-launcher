@@ -148,14 +148,14 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
         fun surfaceCreated() {
             if (!mHasSurface) {
-                executor.execute{
+                executor.submit{
                     mHasSurface = mEGLHelper.createSurface()
                     if (mHasSurface) {
                         mRenderer.onSurfaceCreated()
                         mRenderer.onSurfaceChanged()
                         mChoreographer.postFrameCallback(this)
                     }
-                }
+                }.get()
             }
         }
 
@@ -180,17 +180,17 @@ open class GLSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
         fun onResume() {
             if (mPaused) {
-                executor.execute{
+                executor.submit{
                     mRenderer.handleOnResume()
                     mPaused = false
-                }
+                }.get()
             }
         }
 
         fun onWindowResize() {
-            executor.execute{
+            executor.submit{
                 mRenderer.onSurfaceChanged()
-            }
+            }.get()
         }
 
         fun queueEvent(r: Runnable) {
